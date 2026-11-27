@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>VEXDOWN</title>
+
+<style>
+:root {
+  --red:#ed233b;
+  --bg:#080808;
+  --panel:#111;
+  --border:#262626;
+  --muted:#777;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  background:var(--bg);
+  color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,
+  "SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  min-height:100vh;
+}
+
+body::before {
+  content:"";
+  position:fixed;
+  top:-250px;
+  left:50%;
+  transform:translateX(-50%);
+  width:650px;
+  height:450px;
+  background:#ed233b;
+  filter:blur(190px);
+  opacity:.13;
+  pointer-events:none;
+  z-index:-1;
+}
+
+nav {
+  height:75px;
+  padding:0 7%;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#090909dd;
+  backdrop-filter:blur(20px);
+}
+
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-1.5px;
+}
+
+.logo span {color:var(--red)}
+
+.status {
+  font-size:10px;
+  color:#888;
+  letter-spacing:1px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  background:#35d68b;
+  border-radius:50%;
+  box-shadow:0 0 12px #35d68b;
+}
+
+main {
+  width:100%;
+  max-width:760px;
+  padding:0 22px;
+  margin:110px auto 80px;
+}
+
+.hero {
+  text-align:center;
+  margin-bottom:43px;
+}
+
+.tag {
+  display:inline-block;
+  color:#ff5367;
+  border:1px solid #ed233b44;
+  background:#ed233b12;
+  border-radius:30px;
+  padding:8px 16px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:25px;
+}
+
+h1 {
+  font-size:clamp(42px,8vw,68px);
+  font-weight:900;
+  letter-spacing:-3.5px;
+  line-height:1.04;
+}
+
+h1 span {color:var(--red)}
+
+.search-box {
+  background:linear-gradient(145deg,#161616,#101010);
+  border:1px solid #292929;
+  border-radius:17px;
+  padding:8px;
+  display:flex;
+  transition:.25s;
+  box-shadow:0 25px 80px #0007;
+}
+
+.search-box:focus-within {
+  border-color:#ed233b;
+  box-shadow:0 0 25px #ed233b16;
+}
+
+input {
+  flex:1;
+  min-width:0;
+  padding:16px 13px;
+  color:white;
+  background:transparent;
+  border:0;
+  outline:0;
+  font-size:13px;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+input::placeholder {color:#606060}
+
+button {
+  border:0;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:800;
+}
+
+.scan-btn {
+  background:var(--red);
+  color:white;
+  padding:0 25px;
+  border-radius:10px;
+  font-size:11px;
+  letter-spacing:.5px;
+  transition:.2s;
+}
+
+.scan-btn:hover {
+  background:#ff4055;
+  box-shadow:0 5px 25px #ed233b55;
+}
+
+.scan-btn:disabled {
+  opacity:.5;
+  cursor:wait;
+}
+
+.loading {
+  display:none;
+  text-align:center;
+  padding:35px;
+}
+
+.spinner {
+  width:29px;
+  height:29px;
+  border:3px solid #292929;
+  border-top-color:var(--red);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  margin:0 auto 15px;
+}
+
+@keyframes spin {
+  to {transform:rotate(360deg)}
+}
+
+.loading-text {
+  color:#888;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+.results {
+  display:none;
+  margin-top:35px;
+  animation:fade .3s ease;
+}
+
+@keyframes fade {
+  from {opacity:0;transform:translateY(10px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.result-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.result-header span {color:var(--red)}
+
+.item {
+  padding:17px;
+  background:linear-gradient(145deg,#151515,#101010);
+  border:1px solid #292929;
+  border-radius:13px;
+  margin-bottom:12px;
+}
+
+.item-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+}
+
+.item-title {
+  font-size:11px;
+  font-weight:800;
+}
+
+.item-badge {
+  font-size:9px;
+  color:#ff5367;
+  background:#ed233b17;
+  padding:5px 9px;
+  border-radius:5px;
+}
+
+.item-url {
+  color:#888;
+  font-size:11px;
+  line-height:1.6;
+  word-break:break-all;
+  margin-bottom:15px;
+  user-select:text;
+}
+
+.item-actions {
+  display:flex;
+  gap:9px;
+}
+
+.item-actions button {
+  flex:1;
+  padding:12px;
+  border-radius:8px;
+  font-size:10px;
+}
+
+.download-btn {
+  background:var(--red);
+  color:white;
+}
+
+.open-btn {
+  background:#252525;
+  color:white;
+}
+
+.empty {
+  padding:30px;
+  text-align:center;
+  border:1px dashed #333;
+  border-radius:12px;
+  color:#777;
+  font-size:11px;
+}
+
+.error {
+  color:#ff5367;
+}
+
+footer {
+  text-align:center;
+  padding:25px;
+  border-top:1px solid #202020;
+  color:#444;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+@media(max-width:550px) {
+  nav {padding:0 20px}
+  main {margin:85px auto 65px}
+  h1 {letter-spacing:-2px}
+  .search-box {flex-direction:column}
+  input {padding:16px 12px}
+  .scan-btn {padding:15px;border-radius:9px}
+  .item-actions {flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">VEX<span>DOWN</span></div>
+  <div class="status">
+    <span class="dot"></span>
+    ONLINE
+  </div>
+</nav>
+
+<main>
+
+  <section class="hero">
+    <div class="tag">VEXDOWN PREMIUM</div>
+    <h1>VIDEO <span>DOWNLOADER</span></h1>
+  </section>
+
+  <section class="search-box">
+    <input
+      id="url"
+      type="url"
+      placeholder="Paste your .html URL here..."
+      autocomplete="off"
+      spellcheck="false"
+    >
+    <button class="scan-btn" id="scan">SCAN VIDEO</button>
+  </section>
+
+  <section class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text">SCANNING WEBSITE</div>
+  </section>
+
+  <section class="results" id="results">
+    <div class="result-header">
+      <b>DETECTED VIDEOS</b>
+      <span id="count">0 FOUND</span>
+    </div>
+    <div id="resultList"></div>
+  </section>
+
+</main>
+
+<footer>VEXDOWN © 2026</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const input = $("url");
+const scanBtn = $("scan");
+const loading = $("loading");
+const results = $("results");
+const resultList = $("resultList");
+const count = $("count");
+
+function validURL(value) {
+  try {
+    const u = new URL(value);
+    return (
+      ["https:","http:"].includes(u.protocol) &&
+      /\.html?$/i.test(u.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function createResult(src,index) {
+  const card = document.createElement("article");
+  card.className = "item";
+
+  const top = document.createElement("div");
+  top.className = "item-top";
+
+  const title = document.createElement("div");
+  title.className = "item-title";
+  title.textContent = "VIDEO SOURCE " + (index+1);
+
+  const badge = document.createElement("div");
+  badge.className = "item-badge";
+  badge.textContent = "DETECTED";
+
+  top.append(title,badge);
+
+  const url = document.createElement("div");
+  url.className = "item-url";
+  url.textContent = src;
+
+  const actions = document.createElement("div");
+  actions.className = "item-actions";
+
+  const download = document.createElement("button");
+  download.className = "download-btn";
+  download.textContent = "DOWNLOAD";
+
+  download.onclick = () => {
+    const a = document.createElement("a");
+    a.href = src;
+    a.download = "";
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const open = document.createElement("button");
+  open.className = "open-btn";
+  open.textContent = "OPEN VIDEO";
+  open.onclick = () => window.open(src,"_blank","noopener");
+
+  actions.append(download,open);
+  card.append(top,url,actions);
+
+  return card;
+}
+
+async function scan() {
+  const value = input.value.trim();
+
+  if (!validURL(value)) {
+    input.focus();
+    return;
+  }
+
+  scanBtn.disabled = true;
+  scanBtn.textContent = "SCANNING";
+  loading.style.display = "block";
+  results.style.display = "none";
+  resultList.innerHTML = "";
+
+  try {
+    const response = await fetch(
+      "/api/scan?url=" + encodeURIComponent(value)
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Scan failed");
+    }
+
+    const videos = data.videos || [];
+
+    count.textContent = videos.length + " FOUND";
+
+    if (videos.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "NO VIDEO FOUND";
+      resultList.appendChild(empty);
+    }
+
+    videos.forEach((src,index) => {
+      resultList.appendChild(createResult(src,index));
+    });
+
+    results.style.display = "block";
+
+  } catch (error) {
+    count.textContent = "ERROR";
+
+    const empty = document.createElement("div");
+    empty.className = "empty error";
+    empty.textContent = "SCAN FAILED";
+    resultList.appendChild(empty);
+
+    results.style.display = "block";
+
+  } finally {
+    loading.style.display = "none";
+    scanBtn.disabled = false;
+    scanBtn.textContent = "SCAN VIDEO";
+  }
+}
+
+scanBtn.addEventListener("click",scan);
+
+input.addEventListener("keydown",e => {
+  if (e.key === "Enter") scan();
+});
+
+document.addEventListener("contextmenu",e => {
+  if (e.target !== input) e.preventDefault();
+});
+
+document.addEventListener("selectstart",e => {
+  if (e.target !== input) e.preventDefault();
+});
+</script>
+
+</body>
+</html>
