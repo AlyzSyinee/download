@@ -5,22 +5,24 @@ const net = require("node:net");
 function isPrivate(ip) {
   if (net.isIPv4(ip)) {
     const p = ip.split(".").map(Number);
+
     return (
       p[0] === 10 ||
       p[0] === 127 ||
       p[0] === 0 ||
-      p[0] === 169 && p[1] === 254 ||
-      p[0] === 172 && p[1] >= 16 && p[1] <= 31 ||
-      p[0] === 192 && p[1] === 168 ||
+      (p[0] === 169 && p[1] === 254) ||
+      (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
+      (p[0] === 192 && p[1] === 168) ||
       p[0] >= 224
     );
   }
 
   if (net.isIPv6(ip)) {
     const x = ip.toLowerCase();
+
     return (
-      x === "::1" ||
       x === "::" ||
+      x === "::1" ||
       x.startsWith("fc") ||
       x.startsWith("fd") ||
       x.startsWith("fe8") ||
@@ -34,45 +36,71 @@ function isPrivate(ip) {
   return true;
 }
 
-async function validateHost(host) {
+async function checkHost(host) {
   if (
     host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local")
-  ) throw new Error("Forbidden host");
+    host.endsWith(".local") ||
+    host.endsWith(".localhost")
+  ) {
+    throw new Error("Forbidden host");
+  }
 
-  const records = await dns.lookup(host, {
+  const records = await dns.lookup(host,{
     all:true,
     verbatim:true
   });
 
-  if (!records.length || records.some(r => isPrivate(r.address))) {
-    throw new Error("Forbidden address");
+  if (
+    !records.length ||
+    records.some(record => isPrivate(record.address))
+  ) {
+    throw new Error("Forbidden IP");
   }
 }
 
-function extractVideos(html,base) {
+function extractMP4(html,base) {
   const found = new Set();
 
   function add(value) {
     try {
+      value = value
+        .replace(/&amp;/g,"&")
+        .replace(/\\\//g,"/");
+
       const url = new URL(value,base);
 
       if (
         ["http:","https:"].includes(url.protocol) &&
-        /\.(mp4|webm|ogg|mov|m4v)(?:$|[?#])/i.test(url.href)
-      ) found.add(url.href);
+        /\.mp4(?:$|[?#])/i.test(url.href)
+      ) {
+        found.add(url.href);
+      }
     } catch {}
   }
 
-  const patterns = [
-    /<(?:video|source)\b[^>]*?\bsrc\s*=\s*["']([^"']+)/gi,
-    /<meta\b[^>]*(?:property|name)=["'](?:og:video(?::url)?|twitter:player:stream)["'][^>]*content=["']([^"']+)/gi,
-    /<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:video(?::url)?|twitter:player:stream)["']/gi
-  ];
+  // Cari URL MP4 secara langsung dalam source
+  const direct = /(?:https?:)?\/\/[^\s"'<>\\]+?\.mp4(?:\?[^\s"'<>\\]*)?|(?:src|href|file|url)\s*[:=]\s*["']([^"']+\.mp4(?:\?[^"']*)?)["']/gi;
 
-  for (const pattern of patterns) {
-    for (const match of html.matchAll(pattern)) add(match[1]);
+  for (const match of html.matchAll(direct)) {
+    add(match[1] || match[0]);
+  }
+
+  // Cari atribut video dan source
+  const tags = /<(?:video|source)\b[^>]*>/gi;
+
+  for (const match of html.matchAll(tags)) {
+    const src = match[0].match(
+      /\bsrc\s*=\s*["']([^"']+)["']/i
+    );
+
+    if (src) add(src[1]);
+  }
+
+  // Cari metadata Open Graph
+  const meta = /<meta\b[^>]*(?:property|name)=["']og:video(?::url)?["'][^>]*content=["']([^"']+)["']/gi;
+
+  for (const match of html.matchAll(meta)) {
+    add(match[1]);
   }
 
   return [...found];
@@ -80,27 +108,23 @@ function extractVideos(html,base) {
 
 module.exports = async function handler(req,res) {
   if (req.method !== "GET") {
-    return res.status(405).json({error:"Method not allowed"});
+    return res.status(405).json({
+      error:"Method not allowed"
+    });
   }
 
-  let target;
-
   try {
-    target = new URL(req.query.url);
+    const target = new URL(req.query.url);
 
-    if (!["https:","http:"].includes(target.protocol)) {
+    if (!["http:","https:"].includes(target.protocol)) {
       throw new Error("Invalid protocol");
-    }
-
-    if (!/\.html?$/i.test(target.pathname)) {
-      throw new Error("HTML only");
     }
 
     if (target.username || target.password) {
       throw new Error("Credentials not allowed");
     }
 
-    await validateHost(target.hostname);
+    await checkHost(target.hostname);
 
     const response = await fetch(target.href,{
       headers:{
@@ -111,18 +135,15 @@ module.exports = async function handler(req,res) {
       signal:AbortSignal.timeout(12000)
     });
 
-    if (response.status >= 300 && response.status < 400) {
-      throw new Error("Redirect not supported");
-    }
-
     if (!response.ok) {
       throw new Error("Website unavailable");
     }
 
-    const type = response.headers.get("content-type") || "";
+    const contentType =
+      response.headers.get("content-type") || "";
 
-    if (!type.includes("text/html")) {
-      throw new Error("Not an HTML page");
+    if (!contentType.includes("text/html")) {
+      throw new Error("Not HTML");
     }
 
     const reader = response.body.getReader();
@@ -131,11 +152,12 @@ module.exports = async function handler(req,res) {
 
     while (true) {
       const {done,value} = await reader.read();
+
       if (done) break;
 
       size += value.length;
 
-      if (size > 5_000_000) {
+      if (size > 5000000) {
         await reader.cancel();
         throw new Error("Page too large");
       }
@@ -143,21 +165,20 @@ module.exports = async function handler(req,res) {
       chunks.push(value);
     }
 
-    const html = new TextDecoder().decode(
-      Buffer.concat(chunks)
-    );
+    const html = Buffer.concat(chunks).toString("utf8");
 
-    const videos = extractVideos(html,target.href);
+    const videos = extractMP4(html,target.href);
 
     return res.status(200).json({
       success:true,
+      total:videos.length,
       videos
     });
 
   } catch(error) {
     return res.status(400).json({
       success:false,
-      error:"Unable to scan website"
+      error:"Unable to scan HTML source"
     });
   }
 };
