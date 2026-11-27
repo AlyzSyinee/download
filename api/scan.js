@@ -43,10 +43,22 @@ async function checkHost(host) {
 
 function extractMP4(html, base) {
   const found = new Set();
-  const regex = /(?:https?:)?\/\/[^\s"'<>\\]+?\.mp4(?:\?[^\s"'<>\\]*)?|["']([^"'<>]*?\.mp4(?:\?[^"'<>]*)?)["']/gi;
-  for (const match of html.matchAll(regex)) {
-    let value = match[1] || match[0];
-    value = value.replace(/&amp;/g, "&").replace(/\\\//g, "/").replace(/[),;}\]]+$/, "");
+
+  const clean = html
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\\\//g, "/")
+    .replace(/\\u0026/g, "&")
+    .replace(/\\u002F/g, "/");
+
+  // Nangkep content="...mp4", src="...mp4", file: "...mp4", + url telanjang
+  const regex = /(?:content|src|href|url|file|source)\s*[:=]\s*["']([^"']+?\.mp4(?:\?[^"']*)?)["']|["']([^"']+?\.mp4(?:\?[^"']*)?)["']|((?:https?:)?\/\/[^\s"'<>\\]+?\.mp4(?:\?[^\s"'<>\\]*)?)/gi;
+
+  for (const m of clean.matchAll(regex)) {
+    let value = m[1] || m[2] || m[3];
+    if (!value) continue;
+    value = value.trim().replace(/[),;}\]]+$/, "");
     try {
       const url = new URL(value, base);
       if (["http:", "https:"].includes(url.protocol) && /\.mp4$/i.test(url.pathname)) {
@@ -90,6 +102,10 @@ module.exports = async function handler(req, res) {
     if (html.length > 5000000) throw new Error("HTML page is too large");
 
     const videos = extractMP4(html, response.url || target.href);
+
+    if (!videos.length) {
+      return res.status(200).json({ success: false, error: "no mp4 source found" });
+    }
 
     return res.status(200).json({ success: true, total: videos.length, videos });
   } catch (error) {
