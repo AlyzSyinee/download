@@ -43,7 +43,6 @@ async function checkHost(host) {
 
 function extractMP4(html, base) {
   const found = new Set();
-
   const clean = html
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
@@ -52,7 +51,6 @@ function extractMP4(html, base) {
     .replace(/\\u0026/g, "&")
     .replace(/\\u002F/g, "/");
 
-  // Nangkep content="...mp4", src="...mp4", file: "...mp4", + url telanjang
   const regex = /(?:content|src|href|url|file|source)\s*[:=]\s*["']([^"']+?\.mp4(?:\?[^"']*)?)["']|["']([^"']+?\.mp4(?:\?[^"']*)?)["']|((?:https?:)?\/\/[^\s"'<>\\]+?\.mp4(?:\?[^\s"'<>\\]*)?)/gi;
 
   for (const m of clean.matchAll(regex)) {
@@ -93,20 +91,28 @@ module.exports = async function handler(req, res) {
 
     if (!response.ok) throw new Error("Website returned HTTP " + response.status);
 
-    const type = (response.headers.get("content-type") || "").toLowerCase();
-    if (!type.includes("text/html") && !type.includes("text/plain")) {
-      throw new Error("Website did not return HTML: " + type);
-    }
-
     const html = await response.text();
-    if (html.length > 5000000) throw new Error("HTML page is too large");
 
+    // === MODE DEBUG ===
+    // Kalo ada ?debug=1, keluarin isi HTML mentah yang didapet fetch
+    if (req.query.debug === "1") {
+      const lower = html.toLowerCase();
+      const idx = lower.indexOf(".mp4");
+      const idxContent = lower.indexOf('content="http');
+      return res.status(200).json({
+        finalUrl: response.url,
+        htmlLength: html.length,
+        hasMp4: idx !== -1,
+        aroundMp4: idx !== -1 ? html.slice(Math.max(0, idx - 300), idx + 300) : "GAK ADA MP4 DI SINI",
+        aroundContent: idxContent !== -1 ? html.slice(Math.max(0, idxContent - 100), idxContent + 500) : "GAK ADA content=http",
+        preview: html.slice(0, 1500)
+      });
+    }
+    // === MODE NORMAL ===
     const videos = extractMP4(html, response.url || target.href);
-
     if (!videos.length) {
       return res.status(200).json({ success: false, error: "no mp4 source found" });
     }
-
     return res.status(200).json({ success: true, total: videos.length, videos });
   } catch (error) {
     console.error("VEXDOWN SCAN ERROR:", error);
