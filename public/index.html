@@ -1,25 +1,26 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
-<title>VEXDOWN</title>
+<title>VEXDOWN — Find Your Video</title>
 
 <style>
 :root {
   --red:#ed233b;
+  --red2:#ff4358;
   --bg:#080808;
-  --panel:#111;
-  --border:#262626;
-  --muted:#777;
+  --panel:#111111;
+  --border:#252525;
+  --muted:#858585;
 }
 
 * {
-  box-sizing:border-box;
   margin:0;
   padding:0;
+  box-sizing:border-box;
   user-select:none;
   -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
@@ -31,6 +32,7 @@ body {
   font-family:-apple-system,BlinkMacSystemFont,
   "SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
   min-height:100vh;
+  overflow-x:hidden;
 }
 
 body::before {
@@ -44,151 +46,223 @@ body::before {
   background:#ed233b;
   filter:blur(190px);
   opacity:.13;
-  pointer-events:none;
   z-index:-1;
+  pointer-events:none;
 }
 
+body::after {
+  content:"";
+  position:fixed;
+  bottom:-350px;
+  right:-200px;
+  width:500px;
+  height:500px;
+  background:#ed233b;
+  filter:blur(200px);
+  opacity:.06;
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* NAVBAR */
+
 nav {
-  height:75px;
+  height:76px;
   padding:0 7%;
   border-bottom:1px solid var(--border);
   display:flex;
-  justify-content:space-between;
   align-items:center;
-  background:#090909dd;
+  justify-content:space-between;
+  background:#090909d9;
   backdrop-filter:blur(20px);
+  position:relative;
+  z-index:5;
 }
 
 .logo {
-  font-size:23px;
-  font-weight:900;
+  font-size:24px;
+  font-weight:950;
   letter-spacing:-1.5px;
 }
 
-.logo span {color:var(--red)}
+.logo span {
+  color:var(--red);
+}
 
-.status {
-  font-size:10px;
-  color:#888;
-  letter-spacing:1px;
+.nav-right {
   display:flex;
   align-items:center;
   gap:9px;
+  color:#888;
+  font-size:10px;
+  letter-spacing:1.2px;
+  font-weight:700;
 }
 
-.dot {
+.status-dot {
   width:7px;
   height:7px;
-  background:#35d68b;
   border-radius:50%;
+  background:#35d68b;
   box-shadow:0 0 12px #35d68b;
 }
 
+/* MAIN */
+
 main {
   width:100%;
-  max-width:760px;
+  max-width:820px;
   padding:0 22px;
-  margin:110px auto 80px;
+  margin:115px auto 100px;
 }
+
+/* HERO */
 
 .hero {
   text-align:center;
-  margin-bottom:43px;
+  margin-bottom:45px;
 }
 
-.tag {
-  display:inline-block;
-  color:#ff5367;
-  border:1px solid #ed233b44;
+.hero-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:#ff6476;
   background:#ed233b12;
+  border:1px solid #ed233b35;
   border-radius:30px;
-  padding:8px 16px;
+  padding:9px 16px;
   font-size:9px;
-  font-weight:800;
-  letter-spacing:2px;
-  margin-bottom:25px;
+  font-weight:850;
+  letter-spacing:1.8px;
+  margin-bottom:27px;
+}
+
+.badge-dot {
+  width:6px;
+  height:6px;
+  background:var(--red);
+  border-radius:50%;
+  box-shadow:0 0 10px var(--red);
 }
 
 h1 {
-  font-size:clamp(42px,8vw,68px);
-  font-weight:900;
+  font-size:clamp(38px,7vw,67px);
+  font-weight:950;
   letter-spacing:-3.5px;
-  line-height:1.04;
+  line-height:1.1;
 }
 
-h1 span {color:var(--red)}
+h1 span {
+  color:var(--red);
+}
 
-.search-box {
-  background:linear-gradient(145deg,#161616,#101010);
-  border:1px solid #292929;
-  border-radius:17px;
-  padding:8px;
-  display:flex;
+.subtitle {
+  max-width:470px;
+  margin:20px auto 0;
+  color:#858585;
+  font-size:13px;
+  line-height:1.9;
+}
+
+/* SEARCH */
+
+.search-container {
+  background:linear-gradient(145deg,#171717,#101010);
+  border:1px solid #2b2b2b;
+  padding:9px;
+  border-radius:16px;
+  box-shadow:0 25px 80px #0008;
   transition:.25s;
-  box-shadow:0 25px 80px #0007;
 }
 
-.search-box:focus-within {
+.search-container:focus-within {
   border-color:#ed233b;
-  box-shadow:0 0 25px #ed233b16;
+  box-shadow:0 0 25px #ed233b19,0 25px 80px #0008;
+}
+
+.search {
+  display:flex;
+  align-items:center;
 }
 
 input {
   flex:1;
   min-width:0;
-  padding:16px 13px;
-  color:white;
   background:transparent;
+  color:white;
   border:0;
   outline:0;
+  padding:16px 14px;
   font-size:13px;
   user-select:text;
   -webkit-user-select:text;
 }
 
-input::placeholder {color:#606060}
-
-button {
-  border:0;
-  cursor:pointer;
-  font-family:inherit;
-  font-weight:800;
+input::placeholder {
+  color:#606060;
 }
 
 .scan-btn {
+  border:0;
   background:var(--red);
   color:white;
-  padding:0 25px;
   border-radius:10px;
-  font-size:11px;
-  letter-spacing:.5px;
+  padding:16px 25px;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  cursor:pointer;
   transition:.2s;
 }
 
 .scan-btn:hover {
-  background:#ff4055;
+  background:var(--red2);
   box-shadow:0 5px 25px #ed233b55;
+  transform:translateY(-1px);
 }
 
 .scan-btn:disabled {
   opacity:.5;
   cursor:wait;
+  transform:none;
 }
+
+.mini-info {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  margin-top:21px;
+  color:#777;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.info-line {
+  width:19px;
+  height:1px;
+  background:var(--red);
+  opacity:.7;
+}
+
+/* LOADING */
 
 .loading {
   display:none;
   text-align:center;
-  padding:35px;
+  padding:42px 20px;
 }
 
 .spinner {
-  width:29px;
-  height:29px;
+  width:30px;
+  height:30px;
   border:3px solid #292929;
   border-top-color:var(--red);
   border-radius:50%;
   animation:spin .7s linear infinite;
-  margin:0 auto 15px;
+  margin:0 auto 17px;
 }
 
 @keyframes spin {
@@ -198,120 +272,198 @@ button {
 .loading-text {
   color:#888;
   font-size:10px;
+  font-weight:800;
   letter-spacing:2px;
 }
 
+/* RESULTS */
+
 .results {
   display:none;
-  margin-top:35px;
+  margin-top:42px;
   animation:fade .3s ease;
 }
 
 @keyframes fade {
-  from {opacity:0;transform:translateY(10px)}
-  to {opacity:1;transform:translateY(0)}
+  from {
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
 }
 
-.result-header {
+.result-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:17px;
+}
+
+.result-head b {
+  font-size:11px;
+  letter-spacing:1.5px;
+}
+
+.result-count {
+  color:#ff5266;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.video-item {
+  padding:19px;
+  background:linear-gradient(145deg,#171717,#101010);
+  border:1px solid #292929;
+  border-radius:13px;
+  margin-bottom:13px;
+  transition:.2s;
+}
+
+.video-item:hover {
+  border-color:#ed233b66;
+  transform:translateY(-2px);
+}
+
+.video-top {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:15px;
+  margin-bottom:14px;
+}
+
+.video-title {
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+
+.video-badge {
+  color:#ff6476;
+  background:#ed233b16;
+  border:1px solid #ed233b30;
+  padding:5px 9px;
+  border-radius:5px;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.video-url {
+  color:#858585;
+  font-size:11px;
+  line-height:1.7;
+  word-break:break-all;
+  margin-bottom:16px;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+.download-btn {
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:8px;
+  background:var(--red);
+  color:white;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.download-btn:hover {
+  background:var(--red2);
+}
+
+.empty {
+  border:1px dashed #333;
+  border-radius:12px;
+  padding:30px;
+  text-align:center;
+  color:#777;
   font-size:11px;
   letter-spacing:1px;
 }
 
-.result-header span {color:var(--red)}
+/* FOOTER */
 
-.item {
-  padding:17px;
-  background:linear-gradient(145deg,#151515,#101010);
-  border:1px solid #292929;
-  border-radius:13px;
+footer {
+  border-top:1px solid #222;
+  text-align:center;
+  padding:32px 15px;
+}
+
+.footer-logo {
+  font-size:21px;
+  font-weight:950;
+  letter-spacing:-1px;
+  margin-bottom:11px;
+}
+
+.footer-logo span {
+  color:var(--red);
+}
+
+.footer-slogan {
+  color:#777;
+  font-size:9px;
+  letter-spacing:1.7px;
   margin-bottom:12px;
 }
 
-.item-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:13px;
-}
-
-.item-title {
-  font-size:11px;
-  font-weight:800;
-}
-
-.item-badge {
-  font-size:9px;
-  color:#ff5367;
-  background:#ed233b17;
-  padding:5px 9px;
-  border-radius:5px;
-}
-
-.item-url {
-  color:#888;
-  font-size:11px;
-  line-height:1.6;
-  word-break:break-all;
-  margin-bottom:15px;
-  user-select:text;
-}
-
-.item-actions {
-  display:flex;
-  gap:9px;
-}
-
-.item-actions button {
-  flex:1;
-  padding:12px;
-  border-radius:8px;
-  font-size:10px;
-}
-
-.download-btn {
-  background:var(--red);
-  color:white;
-}
-
-.open-btn {
-  background:#252525;
-  color:white;
-}
-
-.empty {
-  padding:30px;
-  text-align:center;
-  border:1px dashed #333;
-  border-radius:12px;
-  color:#777;
-  font-size:11px;
-}
-
-.error {
-  color:#ff5367;
-}
-
-footer {
-  text-align:center;
-  padding:25px;
-  border-top:1px solid #202020;
+.copyright {
   color:#444;
   font-size:9px;
-  letter-spacing:2px;
+  letter-spacing:1px;
 }
 
+/* MOBILE */
+
 @media(max-width:550px) {
-  nav {padding:0 20px}
-  main {margin:85px auto 65px}
-  h1 {letter-spacing:-2px}
-  .search-box {flex-direction:column}
-  input {padding:16px 12px}
-  .scan-btn {padding:15px;border-radius:9px}
-  .item-actions {flex-direction:column}
+  nav {
+    padding:0 20px;
+    height:68px;
+  }
+
+  main {
+    margin:85px auto 75px;
+  }
+
+  h1 {
+    letter-spacing:-2px;
+  }
+
+  .subtitle {
+    font-size:12px;
+  }
+
+  .search {
+    flex-direction:column;
+  }
+
+  input {
+    width:100%;
+    padding:17px 13px;
+  }
+
+  .scan-btn {
+    width:100%;
+    padding:16px;
+  }
+
+  .mini-info {
+    gap:7px;
+    font-size:8px;
+  }
+
+  .info-line {
+    width:12px;
+  }
 }
 </style>
 </head>
@@ -320,132 +472,168 @@ footer {
 
 <nav>
   <div class="logo">VEX<span>DOWN</span></div>
-  <div class="status">
-    <span class="dot"></span>
-    ONLINE
+
+  <div class="nav-right">
+    <span class="status-dot"></span>
+    SYSTEM ONLINE
   </div>
 </nav>
 
 <main>
 
   <section class="hero">
-    <div class="tag">VEXDOWN PREMIUM</div>
-    <h1>VIDEO <span>DOWNLOADER</span></h1>
+
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      NEXT GENERATION MEDIA EXTRACTOR
+    </div>
+
+    <h1>
+      Find Your Video.<br>
+      <span>Download Your Way.</span>
+    </h1>
+
+    <p class="subtitle">
+      Paste a webpage URL and discover direct MP4 sources
+      in seconds. Simple, fast, and seamless.
+    </p>
+
   </section>
 
-  <section class="search-box">
-    <input
-      id="url"
-      type="url"
-      placeholder="Paste your .html URL here..."
-      autocomplete="off"
-      spellcheck="false"
-    >
-    <button class="scan-btn" id="scan">SCAN VIDEO</button>
+  <section class="search-container">
+
+    <div class="search">
+
+      <input
+        id="url"
+        type="url"
+        placeholder="Paste your HTML page URL..."
+        autocomplete="off"
+        spellcheck="false"
+      >
+
+      <button class="scan-btn" id="scan">
+        FIND VIDEO
+      </button>
+
+    </div>
+
   </section>
+
+  <div class="mini-info">
+    <span>01 / PASTE URL</span>
+    <span class="info-line"></span>
+    <span>02 / DISCOVER</span>
+    <span class="info-line"></span>
+    <span>03 / DOWNLOAD</span>
+  </div>
 
   <section class="loading" id="loading">
     <div class="spinner"></div>
-    <div class="loading-text">SCANNING WEBSITE</div>
+    <div class="loading-text">
+      ANALYZING PAGE SOURCE...
+    </div>
   </section>
 
   <section class="results" id="results">
-    <div class="result-header">
-      <b>DETECTED VIDEOS</b>
-      <span id="count">0 FOUND</span>
+
+    <div class="result-head">
+      <b>DISCOVERED MEDIA</b>
+      <span class="result-count" id="count">0 FOUND</span>
     </div>
-    <div id="resultList"></div>
+
+    <div id="list"></div>
+
   </section>
 
 </main>
 
-<footer>VEXDOWN © 2026</footer>
+<footer>
+
+  <div class="footer-logo">
+    VEX<span>DOWN</span>
+  </div>
+
+  <p class="footer-slogan">
+    ENGINEERED FOR SPEED. DESIGNED FOR SIMPLICITY.
+  </p>
+
+  <div class="copyright">
+    © 2026 VEXDOWN. ALL RIGHTS RESERVED.
+  </div>
+
+</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 
 const input = $("url");
-const scanBtn = $("scan");
+const scanButton = $("scan");
 const loading = $("loading");
 const results = $("results");
-const resultList = $("resultList");
+const list = $("list");
 const count = $("count");
 
-function validURL(value) {
-  try {
-    const u = new URL(value);
-    return (
-      ["https:","http:"].includes(u.protocol) &&
-      /\.html?$/i.test(u.pathname)
-    );
-  } catch {
-    return false;
-  }
-}
-
-function createResult(src,index) {
-  const card = document.createElement("article");
-  card.className = "item";
+function createVideo(url,index) {
+  const item = document.createElement("div");
+  item.className = "video-item";
 
   const top = document.createElement("div");
-  top.className = "item-top";
+  top.className = "video-top";
 
   const title = document.createElement("div");
-  title.className = "item-title";
-  title.textContent = "VIDEO SOURCE " + (index+1);
+  title.className = "video-title";
+  title.textContent = "MP4 SOURCE #" + (index+1);
 
   const badge = document.createElement("div");
-  badge.className = "item-badge";
-  badge.textContent = "DETECTED";
+  badge.className = "video-badge";
+  badge.textContent = "DIRECT LINK";
 
   top.append(title,badge);
 
-  const url = document.createElement("div");
-  url.className = "item-url";
-  url.textContent = src;
+  const address = document.createElement("div");
+  address.className = "video-url";
+  address.textContent = url;
 
-  const actions = document.createElement("div");
-  actions.className = "item-actions";
+  const button = document.createElement("button");
+  button.className = "download-btn";
+  button.textContent = "DOWNLOAD MP4";
 
-  const download = document.createElement("button");
-  download.className = "download-btn";
-  download.textContent = "DOWNLOAD";
-
-  download.onclick = () => {
-    const a = document.createElement("a");
-    a.href = src;
-    a.download = "";
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  button.onclick = () => {
+    window.open(url,"_blank","noopener,noreferrer");
   };
 
-  const open = document.createElement("button");
-  open.className = "open-btn";
-  open.textContent = "OPEN VIDEO";
-  open.onclick = () => window.open(src,"_blank","noopener");
+  item.append(top,address,button);
 
-  actions.append(download,open);
-  card.append(top,url,actions);
-
-  return card;
+  return item;
 }
 
 async function scan() {
   const value = input.value.trim();
 
-  if (!validURL(value)) {
+  let parsed;
+
+  try {
+    parsed = new URL(value);
+  } catch {
     input.focus();
     return;
   }
 
-  scanBtn.disabled = true;
-  scanBtn.textContent = "SCANNING";
+  if (
+    !["http:","https:"].includes(parsed.protocol) ||
+    !/\.html?$/i.test(parsed.pathname)
+  ) {
+    input.focus();
+    return;
+  }
+
+  scanButton.disabled = true;
+  scanButton.textContent = "SCANNING...";
+
   loading.style.display = "block";
   results.style.display = "none";
-  resultList.innerHTML = "";
+  list.innerHTML = "";
 
   try {
     const response = await fetch(
@@ -462,48 +650,46 @@ async function scan() {
 
     count.textContent = videos.length + " FOUND";
 
-    if (videos.length === 0) {
+    if (!videos.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "NO VIDEO FOUND";
-      resultList.appendChild(empty);
+      empty.textContent = "NO MP4 SOURCE FOUND";
+      list.appendChild(empty);
     }
 
-    videos.forEach((src,index) => {
-      resultList.appendChild(createResult(src,index));
+    videos.forEach((url,index) => {
+      list.appendChild(createVideo(url,index));
     });
 
     results.style.display = "block";
 
-  } catch (error) {
-    count.textContent = "ERROR";
+  } catch(error) {
+    count.textContent = "SCAN ERROR";
 
     const empty = document.createElement("div");
-    empty.className = "empty error";
-    empty.textContent = "SCAN FAILED";
-    resultList.appendChild(empty);
+    empty.className = "empty";
+    empty.textContent = "UNABLE TO READ PAGE SOURCE";
 
+    list.appendChild(empty);
     results.style.display = "block";
 
   } finally {
     loading.style.display = "none";
-    scanBtn.disabled = false;
-    scanBtn.textContent = "SCAN VIDEO";
+    scanButton.disabled = false;
+    scanButton.textContent = "FIND VIDEO";
   }
 }
 
-scanBtn.addEventListener("click",scan);
+scanButton.addEventListener("click",scan);
 
-input.addEventListener("keydown",e => {
-  if (e.key === "Enter") scan();
+input.addEventListener("keydown",event => {
+  if (event.key === "Enter") scan();
 });
 
-document.addEventListener("contextmenu",e => {
-  if (e.target !== input) e.preventDefault();
-});
-
-document.addEventListener("selectstart",e => {
-  if (e.target !== input) e.preventDefault();
+document.addEventListener("contextmenu",event => {
+  if (event.target !== input) {
+    event.preventDefault();
+  }
 });
 </script>
 
